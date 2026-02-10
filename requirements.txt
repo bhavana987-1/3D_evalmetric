@@ -1,0 +1,16 @@
+
+trimesh
+pyrender
+torch
+torchvision
+ftfy
+regex
+tqdm
+lpips
+numpy
+Pillow
+scipy
+diffusers
+transformers
+accelerate
+open_clip_torch
