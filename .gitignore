@@ -6,3 +6,6 @@ results/
 .vscode/
 *.log
 Inputs/
+.venv/
+shoes.glb
+shoes.png

@@ -55,3 +55,4 @@ This metric (`d_t2i`) measures how close the best-matching view of your 3D model
 
 - venv\Scripts\activate : to activate the virtual environment
 -  .\eval_pipeline.bat : to run the code in virtal environment
+- python main.py --mesh_path shoes.glb  --prompt "Shoes with criss cross lace" --ref_image_path shoes.png to run branch 
