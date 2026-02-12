@@ -74,7 +74,7 @@ def main(args):
         return
 
     renderer.setup_renderer(mesh)
-    poses = renderer.get_camera_poses(num_views=24)
+    poses = renderer.get_camera_poses()
     images = renderer.render_views(poses)
 
     # Save debug renders

@@ -28,52 +28,71 @@ class Renderer:
             
             return mesh
 
-    def setup_renderer(self, mesh, resolution=(512, 512)):
-            """Sets up the pyrender scene and renderer."""
-            # Create a scene
-            self.scene = pyrender.Scene(bg_color=[1.0, 1.0, 1.0])
+    # def setup_renderer(self, mesh, resolution=(512, 512)):
+    #         """Sets up the pyrender scene and renderer."""
+    #         # Create a scene
+    #         self.scene = pyrender.Scene(bg_color=[1.0, 1.0, 1.0])
             
-            # Create mesh node
-            mesh_pr = pyrender.Mesh.from_trimesh(mesh)
-            self.scene.add(mesh_pr)
+    #         # Create mesh node
+    #         mesh_pr = pyrender.Mesh.from_trimesh(mesh)
+    #         self.scene.add(mesh_pr)
             
-            # Add directional lights from multiple angles to ensure potential visibility
-            light_pose = np.eye(4)
-            light = pyrender.DirectionalLight(color=[1.0, 1.0, 1.0], intensity=2.0)
-            self.scene.add(light, pose=light_pose)
+    #         # Add directional lights from multiple angles to ensure potential visibility
+    #         light_pose = np.eye(4)
+    #         light = pyrender.DirectionalLight(color=[1.0, 1.0, 1.0], intensity=2.0)
+    #         self.scene.add(light, pose=light_pose)
             
-            # Offscreen renderer
-            self.renderer = pyrender.OffscreenRenderer(viewport_width=resolution[0], viewport_height=resolution[1])
+    #         # Offscreen renderer
+    #         self.renderer = pyrender.OffscreenRenderer(viewport_width=resolution[0], viewport_height=resolution[1])
 
-    def get_camera_poses(self, num_views=24, elevation=30, distance=2.0):
-            """Generates camera poses around the object using a circular path."""
-            poses = []
-            for i in range(num_views):
-                azimuth = (360.0 / num_views) * i
-                az = np.radians(azimuth)
-                el = np.radians(elevation)
-                
-                x = distance * np.cos(el) * np.sin(az)
-                y = distance * np.sin(el)
-                z = distance * np.cos(el) * np.cos(az)
-                
-                camera_pos = np.array([x, y, z])
-                
-                # Look at origin
-                forward = -camera_pos / np.linalg.norm(camera_pos)
-                right = np.cross([0, 1, 0], forward)
-                right = right / np.linalg.norm(right)
-                up = np.cross(forward, right)
-                
-                pose = np.eye(4)
-                pose[:3, 0] = right
-                pose[:3, 1] = up
-                pose[:3, 2] = -forward 
-                pose[:3, 3] = camera_pos
-                
-                poses.append(pose)
-            
-            return poses
+    def setup_renderer(self, mesh, resolution=(512, 512)):
+        self.scene = pyrender.Scene(bg_color=[1.0, 1.0, 1.0])
+        self.scene.add(pyrender.Mesh.from_trimesh(mesh))
+        
+        # Multi-angle lighting to ensure features are visible for CLIP
+        light = pyrender.DirectionalLight(color=[1.0, 1.0, 1.0], intensity=3.0)
+        self.scene.add(light, pose=np.eye(4))
+        self.scene.add(light, pose=np.array([[-1,0,0,0],[0,1,0,0],[0,0,-1,0],[0,0,0,1]])) # back
+        
+        self.renderer = pyrender.OffscreenRenderer(resolution[0], resolution[1])
+
+    def get_camera_poses(self, step_degrees=15, distance=2.0, height=0.0):
+
+        poses = []
+
+        target = np.array([0.0, 0.0, 0.0])
+        world_up = np.array([0.0, 1.0, 0.0])
+
+        for angle in range(0, 360, step_degrees):
+
+            theta = np.radians(angle)
+
+            # Camera moves in circle in XZ plane
+            x = distance * np.cos(theta)
+            z = distance * np.sin(theta)
+            y = height   # Constant height
+
+            camera_pos = np.array([x, y, z])
+
+            # Look at origin
+            forward = target - camera_pos
+            forward /= np.linalg.norm(forward)
+
+            right = np.cross(forward, world_up)
+            right /= np.linalg.norm(right)
+
+            up = np.cross(right, forward)
+
+            pose = np.eye(4)
+            pose[:3, 0] = right
+            pose[:3, 1] = up
+            pose[:3, 2] = -forward
+            pose[:3, 3] = camera_pos
+
+            poses.append(pose)
+
+        return poses
+
 
     def render_views(self, poses):
             """Renders the mesh from specified poses."""

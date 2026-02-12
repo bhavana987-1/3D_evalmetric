@@ -9,3 +9,6 @@ Inputs/
 .venv/
 shoes.glb
 shoes.png
+evaluation_results/
+penguin.png
+sf3d_penguin.glb

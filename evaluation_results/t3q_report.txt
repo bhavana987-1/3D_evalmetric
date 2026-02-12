@@ -1,8 +1,8 @@
-Prompt: Shoes with criss cross lace
+Prompt: Brown boots with criss cross lace
 Mesh: shoes.glb
-T3Q Score: 0.4057
+T3Q Score: 0.4221
 
-d_clip: 0.7699
-d_t2i: 0.5797
+d_clip: 0.7383
+d_t2i: 0.5322
 d_mesh: 0.0593
-d_var: 0.3257
+d_var: 0.3290
